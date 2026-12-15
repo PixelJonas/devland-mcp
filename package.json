@@ -1,7 +1,7 @@
 {
   "name": "devland-mcp",
   "version": "0.2.0",
-  "description": "MCP server that helps DevLand 2027 participants explore the program, build a personal agenda and plan their conference days (DOAG event API).",
+  "description": "Personal conference planner for DevLand 2027: explore the program, build your agenda and plan your days with any AI assistant (MCP server).",
   "type": "module",
   "license": "MIT",
   "bin": {
