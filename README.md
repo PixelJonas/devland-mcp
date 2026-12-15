@@ -2,9 +2,9 @@
 
 # 🎢 devland-mcp
 
-**Your personal conference planner for DevLand 2027, built into Claude.**
+**Your personal conference planner for DevLand 2027, for any AI assistant that speaks MCP.**
 
-Explore the program, build your agenda and plan each conference day by chatting with your AI assistant.
+Explore the program, build your agenda and plan each conference day by chatting with the AI assistant or coding agent you already use.
 
 ![Node.js](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
@@ -25,7 +25,7 @@ Explore the program, build your agenda and plan each conference day by chatting 
 
 > **You:** I'm at DevLand on Thursday and Friday. I care about AI agents and Kubernetes. I understand German and English. Plan my Thursday.
 >
-> **Claude:** Here's a draft for Thursday, 4 March:
+> **Assistant:** Here's a draft for Thursday, 4 March:
 >
 > | Time | Session | Room |
 > |---|---|---|
@@ -84,7 +84,7 @@ The participant asks; the assistant searches the live program, checks for clashe
 
 ## 🚀 Quick start
 
-**Requirements:** Node.js 20 or newer and an MCP client such as [Claude Desktop](https://claude.ai/download) or [Claude Code](https://docs.claude.com/en/docs/claude-code).
+**Requirements:** Node.js 20 or newer and any client that supports the [Model Context Protocol](https://modelcontextprotocol.io): a desktop chat app, an IDE assistant or a coding agent.
 
 ```sh
 git clone https://github.com/PixelJonas/devland-mcp.git
@@ -93,19 +93,7 @@ npm install
 npm run build
 ```
 
-<details open>
-<summary><b>Claude Code</b></summary>
-
-```sh
-claude mcp add devland -- node /absolute/path/to/devland-mcp/dist/index.js
-```
-
-</details>
-
-<details>
-<summary><b>Claude Desktop</b></summary>
-
-Open *Settings → Developer → Edit Config* and add the server to `claude_desktop_config.json`:
+The server talks MCP over **stdio**. Every client needs the same three things: the command `node`, the absolute path to `dist/index.js` and, optionally, [environment variables](#%EF%B8%8F-configuration). Most clients take this JSON:
 
 ```json
 {
@@ -119,20 +107,60 @@ Open *Settings → Developer → Edit Config* and add the server to `claude_desk
 }
 ```
 
-Restart Claude Desktop. The DevLand tools then show up in the tools menu.
+| Client | Where the JSON goes |
+|---|---|
+| Cursor | `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project) |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json` |
+| Gemini CLI | `~/.gemini/settings.json` |
+| Claude Desktop | *Settings → Developer → Edit Config* |
+| Cline, Roo Code, LM Studio and others | the client's MCP settings |
+
+<details>
+<summary><b>VS Code (Copilot agent mode)</b></summary>
+
+VS Code uses a `servers` key. Add this to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "devland": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/absolute/path/to/devland-mcp/dist/index.js"]
+    }
+  }
+}
+```
 
 </details>
 
 <details>
-<summary><b>Any other MCP client</b></summary>
+<summary><b>Codex CLI</b></summary>
 
-The server uses the **stdio** transport. Start it with `node dist/index.js` and set the environment variables from [Configuration](#%EF%B8%8F-configuration) as needed.
+Add to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.devland]
+command = "node"
+args = ["/absolute/path/to/devland-mcp/dist/index.js"]
+```
 
 </details>
 
+<details>
+<summary><b>Claude Code</b></summary>
+
+```sh
+claude mcp add devland -- node /absolute/path/to/devland-mcp/dist/index.js
+```
+
+</details>
+
+Restart the client afterwards; the DevLand tools then appear in its tool list. To test the server without any AI client, use the [MCP Inspector](#%EF%B8%8F-development).
+
 Then just ask, for example:
 
-- *"Use the plan_my_day prompt for Thursday."*
+- *"Plan my Thursday at DevLand. I'm into AI agents and Kubernetes."*
 - *"Which talks about Kubernetes are on Friday morning?"*
 - *"Who is Adam Bien and when does he speak?"*
 - *"Show my agenda and tell me about any clashes."*
@@ -156,7 +184,7 @@ Then just ask, for example:
 | 🔄 | `refresh_program` | Fetch the latest program now and report changes that affect you |
 | 📆 | `export_agenda_ics` | Write your agenda as an `.ics` file for Google, Outlook or Apple Calendar |
 
-**Prompt:** `plan_my_day` (optional `day` and `interests`) walks you through planning one day or the whole conference.
+**Prompt:** `plan_my_day` (optional `day` and `interests`) walks the assistant through planning one day or the whole conference. Clients with prompt support usually offer it as a slash command; everywhere else, asking in plain words works just as well.
 
 <details>
 <summary><b>Input formats the tools understand</b></summary>
@@ -206,7 +234,7 @@ flowchart LR
     P --> S["service.ts<br/>planning logic"]
     G[("agenda.json<br/>your agenda")] <--> S
     S --> T["tools.ts<br/>13 MCP tools + prompt"]
-    T <-->|stdio| CL["Claude / MCP client"]
+    T <-->|stdio| CL["Your AI assistant<br/><sub>any MCP client</sub>"]
 ```
 
 - **Two feeds, one program.** The agenda feed provides full talk details. The planner feed adds room capacities, speaker companies, cancellations and plenary items such as the day openings and the evening event. If the planner feed becomes unavailable, the server keeps working and reports a warning.

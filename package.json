@@ -42,11 +42,12 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
+    "ai-agents",
     "devland",
     "doag",
     "conference",
-    "agenda",
-    "claude"
+    "agenda"
   ]
 }
