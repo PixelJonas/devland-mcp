@@ -7,6 +7,8 @@
  * The participant endpoints need a key + IP whitelist or a login and are not used.
  */
 
+import { VERSION } from "./version.js";
+
 type Localized = { de?: string; en?: string } | string | [] | null | undefined;
 
 export interface RawPerson {
@@ -101,7 +103,7 @@ export interface RawBundle {
   warnings: string[];
 }
 
-const USER_AGENT = "devland-mcp/0.1";
+const USER_AGENT = `devland-mcp/${VERSION}`;
 
 async function getJson<T>(url: string, timeoutMs = 20000): Promise<T> {
   const res = await fetch(url, {

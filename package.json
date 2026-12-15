@@ -8,7 +8,8 @@
     "devland-mcp": "dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.map"
   ],
   "engines": {
     "node": ">=20"
@@ -19,7 +20,9 @@
     "dev": "tsx src/index.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "verify": "tsc -p tsconfig.json --noEmit && vitest run"
+    "verify": "tsc -p tsconfig.json --noEmit && vitest run",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run verify"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -49,5 +52,8 @@
     "doag",
     "conference",
     "agenda"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

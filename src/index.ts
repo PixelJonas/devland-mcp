@@ -6,6 +6,7 @@ import { loadConfig } from "./config.js";
 import { ProgramSource } from "./program-source.js";
 import { DevlandService } from "./service.js";
 import { registerPrompts, registerTools } from "./tools.js";
+import { VERSION } from "./version.js";
 
 const INSTRUCTIONS = `Helps a DevLand 2027 participant (DOAG conference, Europa-Park Rust, 3-5 March 2027) explore the program and plan their days.
 - Data comes live from the public DOAG event API and is cached; times are local event time (Europe/Berlin).
@@ -16,12 +17,12 @@ const INSTRUCTIONS = `Helps a DevLand 2027 participant (DOAG conference, Europa-
 
 async function main() {
   const config = loadConfig();
-  const server = new McpServer({ name: "devland-mcp", version: "0.1.0" }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "devland-mcp", version: VERSION }, { instructions: INSTRUCTIONS });
   const service = new DevlandService(config, new ProgramSource(config), new AgendaStore(config.dataDir));
   registerTools(server, service);
   registerPrompts(server);
   await server.connect(new StdioServerTransport());
-  console.error(`devland-mcp ready (event ${config.eventId}, data in ${config.dataDir})`);
+  console.error(`devland-mcp ${VERSION} ready (event ${config.eventId}, data in ${config.dataDir})`);
 }
 
 main().catch((err) => {

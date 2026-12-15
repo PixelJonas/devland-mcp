@@ -7,6 +7,7 @@
 Explore the program, build your agenda and plan each conference day by chatting with the AI assistant or coding agent you already use.
 
 ![Node.js](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=nodedotjs&logoColor=white)
+[![npm](https://img.shields.io/npm/v/devland-mcp?logo=npm&color=CB3837)](https://www.npmjs.com/package/devland-mcp)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![MCP](https://img.shields.io/badge/Model_Context_Protocol-server-6E56CF)
 ![Event](https://img.shields.io/badge/DevLand_2027-3%E2%80%935_March-E4572E)
@@ -84,23 +85,25 @@ The participant asks; the assistant searches the live program, checks for clashe
 
 ## 🚀 Quick start
 
-**Requirements:** Node.js 20 or newer and any client that supports the [Model Context Protocol](https://modelcontextprotocol.io): a desktop chat app, an IDE assistant or a coding agent.
+**Requirements:** Node.js 20 or newer and any client that supports the [Model Context Protocol](https://modelcontextprotocol.io): a desktop chat app, an IDE assistant or a coding agent. Nothing to clone or build, `npx` fetches the server on first start.
+
+**One-liners** for agents with an `mcp add` command:
 
 ```sh
-git clone https://github.com/PixelJonas/devland-mcp.git
-cd devland-mcp
-npm install
-npm run build
+claude mcp add devland -- npx -y devland-mcp            # Claude Code
+codex mcp add devland -- npx -y devland-mcp             # Codex CLI
+gemini mcp add devland npx -y devland-mcp               # Gemini CLI
+code --add-mcp '{"name":"devland","command":"npx","args":["-y","devland-mcp"]}'   # VS Code
 ```
 
-The server talks MCP over **stdio**. Every client needs the same three things: the command `node`, the absolute path to `dist/index.js` and, optionally, [environment variables](#%EF%B8%8F-configuration). Most clients take this JSON:
+**Everything else** (Cursor, Windsurf, Claude Desktop, Cline, Roo Code, LM Studio, …) takes this JSON in its MCP settings:
 
 ```json
 {
   "mcpServers": {
     "devland": {
-      "command": "node",
-      "args": ["/absolute/path/to/devland-mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "devland-mcp"],
       "env": { "DEVLAND_LANG": "en" }
     }
   }
@@ -111,52 +114,24 @@ The server talks MCP over **stdio**. Every client needs the same three things: t
 |---|---|
 | Cursor | `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project) |
 | Windsurf | `~/.codeium/windsurf/mcp_config.json` |
-| Gemini CLI | `~/.gemini/settings.json` |
 | Claude Desktop | *Settings → Developer → Edit Config* |
 | Cline, Roo Code, LM Studio and others | the client's MCP settings |
 
-<details>
-<summary><b>VS Code (Copilot agent mode)</b></summary>
-
-VS Code uses a `servers` key. Add this to `.vscode/mcp.json`:
-
-```json
-{
-  "servers": {
-    "devland": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["/absolute/path/to/devland-mcp/dist/index.js"]
-    }
-  }
-}
-```
-
-</details>
+Restart the client afterwards; the DevLand tools then appear in its tool list. `env` is optional, see [Configuration](#%EF%B8%8F-configuration).
 
 <details>
-<summary><b>Codex CLI</b></summary>
-
-Add to `~/.codex/config.toml`:
-
-```toml
-[mcp_servers.devland]
-command = "node"
-args = ["/absolute/path/to/devland-mcp/dist/index.js"]
-```
-
-</details>
-
-<details>
-<summary><b>Claude Code</b></summary>
+<summary><b>Run from source instead</b></summary>
 
 ```sh
-claude mcp add devland -- node /absolute/path/to/devland-mcp/dist/index.js
+git clone https://github.com/PixelJonas/devland-mcp.git
+cd devland-mcp && npm install    # also builds dist/
 ```
+
+Then use `node` as the command and `/absolute/path/to/devland-mcp/dist/index.js` as the only argument, e.g. `claude mcp add devland -- node /absolute/path/to/devland-mcp/dist/index.js`.
 
 </details>
 
-Restart the client afterwards; the DevLand tools then appear in its tool list. To test the server without any AI client, use the [MCP Inspector](#%EF%B8%8F-development).
+To try the server without any AI client, use the [MCP Inspector](#%EF%B8%8F-development).
 
 Then just ask, for example:
 
@@ -274,7 +249,8 @@ npm run build    # compile to dist/
 Try it interactively with the [MCP Inspector](https://github.com/modelcontextprotocol/inspector):
 
 ```sh
-npx @modelcontextprotocol/inspector node dist/index.js
+npx @modelcontextprotocol/inspector npx -y devland-mcp     # published package
+npx @modelcontextprotocol/inspector node dist/index.js     # local build
 ```
 
 Ideas, bug reports and pull requests are welcome.
