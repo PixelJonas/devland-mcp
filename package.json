@@ -1,0 +1,52 @@
+{
+  "name": "devland-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that helps DevLand 2027 participants explore the program, build a personal agenda and plan their conference days (DOAG event API).",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "devland-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "verify": "tsc -p tsconfig.json --noEmit && vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "author": "PixelJonas",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PixelJonas/devland-mcp.git"
+  },
+  "homepage": "https://github.com/PixelJonas/devland-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/PixelJonas/devland-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "devland",
+    "doag",
+    "conference",
+    "agenda",
+    "claude"
+  ]
+}
