@@ -6,7 +6,7 @@
 
 Explore the program, build your agenda and plan each conference day by chatting with the AI assistant or coding agent you already use.
 
-![Node.js](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=nodedotjs&logoColor=white)
+![Node.js](https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white)
 [![npm](https://img.shields.io/npm/v/devland-mcp?logo=npm&color=CB3837)](https://www.npmjs.com/package/devland-mcp)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![MCP](https://img.shields.io/badge/Model_Context_Protocol-server-6E56CF)
@@ -85,7 +85,7 @@ The participant asks; the assistant searches the live program, checks for clashe
 
 ## 🚀 Quick start
 
-**Requirements:** Node.js 20 or newer and any client that supports the [Model Context Protocol](https://modelcontextprotocol.io): a desktop chat app, an IDE assistant or a coding agent. Nothing to clone or build, `npx` fetches the server on first start.
+**Requirements:** Node.js 22 or newer and any client that supports the [Model Context Protocol](https://modelcontextprotocol.io): a desktop chat app, an IDE assistant or a coding agent. Nothing to clone or build, `npx` fetches the server on first start.
 
 **One-liners** for agents with an `mcp add` command:
 
@@ -194,6 +194,12 @@ All settings are optional environment variables.
 - The server only **reads** public program data. It sends no personal data anywhere and needs no login, ticket or API key.
 - Because DOAG's participant endpoints require credentials, the agenda is **not synced** with your account on meine.doag.org.
 
+## 🛡️ Supply chain
+
+- **Zero runtime dependencies.** The MCP SDK, zod and the six small packages they need are bundled into `dist/index.js` at build time. `npx devland-mcp` downloads exactly one package, the code that was built and tested here, and never resolves or runs install scripts of other packages. The other ~85 packages the SDK would normally pull in (HTTP servers, auth) aren't used over stdio and aren't shipped.
+- **Pinned and audited.** Dependencies are pinned to exact versions. CI installs from the lockfile with install scripts disabled and checks registry signatures and known vulnerabilities. Dependabot proposes updates only after a release is a week old.
+- **Traceable.** Releases are published from GitHub Actions through npm trusted publishing with a provenance attestation, so npm shows which commit and workflow built each version. Every package contains an SBOM (`dist/sbom.cdx.json`, CycloneDX) and the licenses of all bundled code (`dist/THIRD_PARTY_LICENSES.md`).
+
 ## 🏗️ How it works
 
 ```mermaid
@@ -231,6 +237,8 @@ src/
 ├── service.ts         one method per tool
 ├── tools.ts           MCP tool and prompt registration
 └── index.ts           stdio entry point
+scripts/
+└── bundle.mjs         single-file build + SBOM + third-party licenses
 test/
 ├── fixtures/          trimmed real API responses (captured 2026-12-15, speaker bios removed)
 └── *.test.ts          model, planner and service tests
@@ -243,7 +251,7 @@ test/
 ```sh
 npm run dev      # run from source over stdio (tsx)
 npm run verify   # typecheck + tests
-npm run build    # compile to dist/
+npm run build    # bundle to dist/index.js (+ SBOM and licenses)
 ```
 
 Try it interactively with the [MCP Inspector](https://github.com/modelcontextprotocol/inspector):
@@ -252,6 +260,8 @@ Try it interactively with the [MCP Inspector](https://github.com/modelcontextpro
 npx @modelcontextprotocol/inspector npx -y devland-mcp     # published package
 npx @modelcontextprotocol/inspector node dist/index.js     # local build
 ```
+
+**Releasing:** bump `version` in `package.json`, commit, then push a matching tag (`git tag v0.2.0 && git push origin v0.2.0`). The [release workflow](.github/workflows/release.yml) tests, builds and publishes to npm, and attaches the SBOM to a GitHub release.
 
 Ideas, bug reports and pull requests are welcome.
 

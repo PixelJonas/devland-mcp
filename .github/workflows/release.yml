@@ -1,0 +1,39 @@
+name: Release
+
+# Push a tag like v0.2.0 (matching package.json) to publish to npm.
+# Publishing uses npm trusted publishing (OIDC): no npm token is stored anywhere,
+# and npm attaches a provenance attestation linking the package to this workflow run.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write # GitHub release with the SBOM
+      id-token: write # OIDC for npm trusted publishing + provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Tag matches package.json version
+        run: test "v$(jq -r .version package.json)" = "$GITHUB_REF_NAME"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm audit signatures
+      - run: npm run verify
+      - run: npm run build
+      # Built explicitly above, so lifecycle scripts are not needed here.
+      - run: npm publish --provenance --access public --ignore-scripts
+      - name: GitHub release with SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/sbom.cdx.json dist/THIRD_PARTY_LICENSES.md --generate-notes --verify-tag
