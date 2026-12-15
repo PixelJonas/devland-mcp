@@ -1,6 +1,6 @@
 {
   "name": "devland-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Personal conference planner for DevLand 2027: explore the program, build your agenda and plan your days with any AI assistant (MCP server).",
   "type": "module",
   "license": "MIT",
