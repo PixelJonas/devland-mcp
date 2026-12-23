@@ -8,8 +8,10 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # Majors get their own PRs, so one of them doesn't hold up the rest.
       dependencies:
         patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
